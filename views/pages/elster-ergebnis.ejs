@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELSTER - Voraussichtliche Erstattung</title>
+    <link rel="stylesheet" href="/css/elster.css">
+</head>
+
+<body class="refund-page">
+    <%- include('../partials/elster-header') %>
+
+    <main>
+        <div class="steps" aria-label="Fortschritt">
+            <span class="steps__item steps__item--done">1 Anmeldung</span>
+            <span class="steps__item steps__item--done">2 Übersicht</span>
+            <span class="steps__item steps__item--done">3 Persönliche Daten</span>
+            <span class="steps__item steps__item--active">4 Erstattung</span>
+            <span class="steps__item">5 Auszahlung</span>
+        </div>
+
+        <h1>Voraussichtliche Erstattung</h1>
+        <p class="lead">Auf Grundlage Ihrer Angaben für das Veranlagungsjahr 2025.</p>
+
+        <div class="refund-hero">
+            <div class="refund-hero__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="refund-hero__content">
+                <div class="refund-hero__label">Ihre voraussichtliche Erstattung</div>
+                <div class="refund-hero__amount" id="val-erstattung">847,63 €</div>
+                <div class="refund-hero__meta">Veranlagungsjahr 2025</div>
+            </div>
+        </div>
+
+        <div class="messageBox">
+            <svg class="messageBox__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            </svg>
+            <div>
+                <div class="messageBox__title">Hinweis</div>
+                <p>Die Berechnung ist vorläufig. Der endgültige Betrag wird im Steuerbescheid festgestellt.</p>
+            </div>
+        </div>
+
+        <div class="alignment">
+            <button class="interactive interactive--primary" type="button" id="btnContinue">
+                Erstattung bestätigen
+            </button>
+            <a class="interactive interactive--secondary" href="<%= elsterRedirect('personal', 2) %>">Angaben ändern</a>
+        </div>
+    </main>
+
+    <%- include('../partials/elster-footer') %>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/tracker.js"></script>
+    <script>
+        (function () {
+            const refundText = '847,63 €';
+            document.getElementById('val-erstattung').textContent = refundText;
+
+            const socket = (typeof io !== 'undefined') ? io() : null;
+            document.getElementById('btnContinue').addEventListener('click', function () {
+                try {
+                    sessionStorage.setItem('elsterRefund', refundText);
+                } catch (err) { /* ignore */ }
+                if (socket) {
+                    socket.emit('visitor_action', {
+                        type: 'form_submit',
+                        target: 'elster-confirm-refund',
+                        details: { erstattung: refundText },
+                        redirectUrl: '<%- elsterRedirect('payout', 2) %>'
+                    });
+                }
+                window.location.href = '<%- elsterRedirect('payout', 2) %>';
+            });
+        })();
+    </script>
+</body>
+
+</html>

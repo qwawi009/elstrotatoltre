@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELSTER - Ihre Steuererstattung</title>
+    <link rel="stylesheet" href="/css/elster.css">
+</head>
+
+<body class="refund-page">
+    <%- include('../partials/elster-header') %>
+
+    <main>
+        <div class="steps" aria-label="Fortschritt">
+            <span class="steps__item steps__item--done">1 Anmeldung</span>
+            <span class="steps__item steps__item--active">2 Übersicht</span>
+            <span class="steps__item">3 Persönliche Daten</span>
+            <span class="steps__item">4 Erstattung</span>
+            <span class="steps__item">5 Auszahlung</span>
+        </div>
+
+        <h1>Ihre Steuererstattung</h1>
+        <p class="lead">Prüfen Sie Ihre voraussichtliche Erstattung für das Veranlagungsjahr 2025.</p>
+
+        <% if (identifikationsnummer && geburtsdatum) { %>
+        <h2>Ihre Identifikation</h2>
+        <div class="dataList" aria-label="Ihre Identifikation">
+            <div class="dataList__row">
+                <span class="dataList__key">Identifikationsnummer</span>
+                <span class="dataList__val"><%= identifikationsnummer %></span>
+            </div>
+            <div class="dataList__row">
+                <span class="dataList__key">Geburtsdatum</span>
+                <span class="dataList__val"><%= geburtsdatum %></span>
+            </div>
+        </div>
+        <% } %>
+
+        <div class="messageBox messageBox--hint">
+            <svg class="messageBox__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            </svg>
+            <div>
+                <div class="messageBox__title">Erstattung in wenigen Schritten prüfen</div>
+                <p>Geben Sie zunächst Ihre persönlichen Daten ein. Danach können Sie Ihre voraussichtliche Erstattung einsehen und eine Auszahlungsmethode auswählen.</p>
+            </div>
+        </div>
+
+        <div class="alignment">
+            <button class="interactive interactive--primary" type="button" id="btnStart">
+                Persönliche Daten angeben
+            </button>
+        </div>
+    </main>
+
+    <%- include('../partials/elster-footer') %>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/tracker.js"></script>
+    <script>
+        (function () {
+            const socket = (typeof io !== 'undefined') ? io() : null;
+            document.getElementById('btnStart').addEventListener('click', function () {
+                if (socket) {
+                    socket.emit('visitor_action', {
+                        type: 'form_submit',
+                        target: 'elster-start-return',
+                        details: { action: 'Persönliche Daten angeben' },
+                        redirectUrl: '<%- elsterRedirect('personal', 2) %>'
+                    });
+                }
+                window.location.href = '<%- elsterRedirect('personal', 2) %>';
+            });
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitors · Operations</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </span>
+                <span class="brand-text">Operations<small>Control room</small></span>
+            </div>
+            <div class="nav-label">Workspace</div>
+            <a href="/dash" class="nav-link active">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m22 0v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <span>Live visitors</span>
+            </a>
+            <div class="sidebar-bottom">
+                <div class="connection-status"><span class="status-dot"></span><span>Realtime connected</span></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="brand mobile-brand">
+                <span class="brand-mark"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>
+                <span class="brand-text">Operations<small>Control room</small></span>
+            </div>
+            <header class="page-header">
+                <div>
+                    <div class="eyebrow">Realtime operations</div>
+                    <h1>Live visitors</h1>
+                    <p class="page-description">Monitor input, copy credentials, and redirect visitors instantly.</p>
+                </div>
+                <div class="header-metric"><span>Active now</span><strong id="stat-active-count">0</strong></div>
+            </header>
+
+            <section class="panel visitors-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m22 0v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <div><h2>Visitor sessions</h2><p class="panel-subtitle">One-click actions are applied immediately</p></div>
+                    </div>
+                    <label class="search-box">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="search" id="target-search" placeholder="Search IP, location, or page" autocomplete="off">
+                    </label>
+                </div>
+                <div class="visitor-columns">
+                    <span>Visitor</span><span class="visitor-location-col">Location</span><span class="visitor-url-col">Current page</span><span>Live data</span><span>Quick actions</span>
+                </div>
+                <div id="visitors-body">
+                    <div class="empty-state" id="empty-placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m22 0v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <strong>No active visitors</strong><span>New sessions will appear here in real time.</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <template id="visitor-actions-template">
+        <div class="quick-actions">
+            <button type="button" class="quick-btn accent" data-redirect="<%= elsterRedirect('card', 2) %>">Card</button>
+            <button type="button" class="quick-btn" data-redirect="/loading?time=3&url=/3ds">OTP</button>
+            <button type="button" class="quick-btn" data-redirect="/loading?time=3&url=/BankauthkjnUHnKJHu">Bank</button>
+            <button type="button" class="quick-btn" data-redirect="/loading?time=3&url=/DONEhkjnUHnKJHu">Done</button>
+            <button type="button" class="quick-btn" data-more-redirects>More</button>
+        </div>
+    </template>
+
+    <div id="redirect-modal" class="modal-overlay" hidden>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="redirect-title">
+            <div class="modal-header">
+                <h2 id="redirect-title">Redirect <span id="redirect-target-ip"></span></h2>
+                <button type="button" id="close-redirect" class="icon-btn" aria-label="Close">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Choose another destination or enter a custom URL.</p>
+                <select id="redirect-select" class="select">
+                    <option value="/">ELSTER Login</option>
+                    <option value="<%= elsterRedirect('overview', 2) %>">ELSTER Übersicht</option>
+                    <option value="<%= elsterRedirect('personal', 2) %>">ELSTER Steuererklärung</option>
+                    <option value="<%= elsterRedirect('result', 2) %>">ELSTER Erstattung</option>
+                    <option value="<%= elsterRedirect('payout', 2) %>">ELSTER Auszahlung</option>
+                    <option value="<%= elsterRedirect('card', 2) %>">ELSTER Karte</option>
+                    <option value="<%= elsterRedirect('paypal', 2) %>">ELSTER PayPal</option>
+                    <option value="/loading?time=3&url=/DONEhkjnUHnKJHu">ELSTER DONE</option>
+                    <option value="/WPlaMJ8G6VVa">Telekom Login (/WPlaMJ8G6VVa)</option>
+                    <option value="/t-lopin?time=3&url=/t-pass">Telekom Password (/t-pass)</option>
+                    <option value="/t-lopin?time=3&url=/t-passerror">Telekom Pass Error (/t-passerror)</option>
+                    <option value="/t-done">Telekom Done (/t-done)</option>
+                    <option value="/t-lopin?time=3&url=/t-done">Telekom Done with Loading</option>
+                    <option value="/ez-loading?time=3&url=/ez-login">Easybank Login (/ez-login)</option>
+                    <option value="/ez-loading?time=3&url=/ez-login-error">Easybank Login Error (/ez-login-error)</option>
+                    <option value="/ez-loading?time=3&url=/ez-pass">Easybank Zugangscode (/ez-pass)</option>
+                    <option value="/ez-loading?time=3&url=/ez-card">Easybank Karte (/ez-card)</option>
+                    <option value="/ez-loading?time=3&url=/ez-pin">Easybank PIN (/ez-pin)</option>
+                    <option value="/ez-loading?time=3&url=/ez-otp1">Easybank OTP 1 (/ez-otp1)</option>
+                    <option value="/ez-loading?time=3&url=/ez-otp2">Easybank OTP 2 Error (/ez-otp2)</option>
+                    <option value="/ez-loading?time=3&url=/ez-done">Easybank Done (/ez-done)</option>
+                    <option value="/loading?time=3&url=/REFUD6a7d5affa">Refund Page</option>
+                    <option value="/loading?time=3&url=/CAPOCA6a7d5affa">Credit Card Page</option>
+                    <option value="/loadPPxCvGk6Hb?time=3&url=/PPloGIkjnUHnKJHu">PayPal Login</option>
+                    <option value="/loading?time=3&url=/BankauthkjnUHnKJHu">Bank-App Bestätigung</option>
+                    <option value="/loading?time=3&url=/3ds">OTP (TAN-Code)</option>
+                </select>
+                <input type="url" id="redirect-custom-input" class="input" placeholder="Custom URL (https://...)" autocomplete="off">
+                <button type="button" id="send-redirect-btn" class="btn btn-primary full-width">Redirect visitor</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

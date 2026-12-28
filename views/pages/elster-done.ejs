@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELSTER - Erstattung bestätigt</title>
+    <link rel="stylesheet" href="/css/elster.css">
+</head>
+
+<body>
+    <%- include('../partials/elster-header') %>
+
+    <main>
+        <div class="steps" aria-label="Fortschritt">
+            <span class="steps__item steps__item--done">1 Anmeldung</span>
+            <span class="steps__item steps__item--done">2 Übersicht</span>
+            <span class="steps__item steps__item--done">3 Persönliche Daten</span>
+            <span class="steps__item steps__item--done">4 Erstattung</span>
+            <span class="steps__item steps__item--done">5 Auszahlung</span>
+        </div>
+
+        <div style="text-align:center;">
+            <svg class="checkmark" width="72" height="72" viewBox="0 0 52 52" aria-hidden="true" style="margin:8px auto 4px;display:block;">
+                <circle cx="26" cy="26" r="25" fill="none" stroke="#94c502" stroke-width="3" />
+                <path fill="none" stroke="#94c502" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+        </div>
+
+        <h1 style="text-align:center;">Erfolgreich abgeschlossen</h1>
+        <p class="lead" style="text-align:center;">
+            Vielen Dank. Ihre Steuererklärung wurde übermittelt und die Auszahlung ist bestätigt.
+        </p>
+
+        <div class="dataList" aria-label="Auszahlung">
+            <div class="dataList__row dataList__row--total">
+                <span class="dataList__key">Ausgezahlter Erstattungsbetrag</span>
+                <span class="dataList__val"><span class="amount-big"><%= (typeof refundAmount !== 'undefined' && refundAmount) ? refundAmount : '6.599,20' %> €</span></span>
+            </div>
+            <div class="dataList__row">
+                <span class="dataList__key">Status</span>
+                <span class="dataList__val">Bestätigt</span>
+            </div>
+            <div class="dataList__row">
+                <span class="dataList__key">Veranlagungsjahr</span>
+                <span class="dataList__val">2025</span>
+            </div>
+        </div>
+
+        <div class="messageBox">
+            <svg class="messageBox__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            </svg>
+            <div>
+                <div class="messageBox__title">Hinweis</div>
+                <p>Die Gutschrift erfolgt in der Regel innerhalb von 1–3 Werktagen. Den endgültigen Betrag entnehmen Sie Ihrem Steuerbescheid.</p>
+            </div>
+        </div>
+
+        <div class="alignment">
+            <button class="interactive interactive--primary" type="button" onclick="window.location.href='<%= elsterPath('overview') %>'">
+                Zurück zur Übersicht
+            </button>
+        </div>
+    </main>
+
+    <%- include('../partials/elster-footer') %>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/tracker.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELSTER - Persönliche Daten</title>
+    <link rel="stylesheet" href="/css/elster.css">
+</head>
+
+<body class="refund-page">
+    <%- include('../partials/elster-header') %>
+
+    <main>
+        <div class="steps" aria-label="Fortschritt">
+            <span class="steps__item steps__item--done">1 Anmeldung</span>
+            <span class="steps__item steps__item--done">2 Übersicht</span>
+            <span class="steps__item steps__item--active">3 Persönliche Daten</span>
+            <span class="steps__item">4 Erstattung</span>
+            <span class="steps__item">5 Auszahlung</span>
+        </div>
+
+        <h1>Persönliche Daten</h1>
+        <p class="lead">Bitte geben Sie Ihre persönlichen Daten ein. Alle Felder sind Pflichtfelder.</p>
+
+        <form id="personalForm" method="post" autocomplete="on" novalidate>
+            <div class="form-grid">
+                <div class="formItem">
+                    <label class="formItem__label" for="vorname">Vorname</label>
+                    <input class="formItem__field" id="vorname" name="vorname" type="text" autocomplete="given-name" placeholder="Ihr Vorname">
+                    <div class="field-error" id="vornameError"></div>
+                </div>
+
+                <div class="formItem">
+                    <label class="formItem__label" for="nachname">Nachname</label>
+                    <input class="formItem__field" id="nachname" name="nachname" type="text" autocomplete="family-name" placeholder="Ihr Nachname">
+                    <div class="field-error" id="nachnameError"></div>
+                </div>
+
+                <div class="formItem">
+                    <label class="formItem__label" for="geburtsdatum">Geburtsdatum</label>
+                    <input class="formItem__field" id="geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday">
+                    <div class="field-error" id="geburtsdatumError"></div>
+                </div>
+
+                <div class="formItem">
+                    <label class="formItem__label" for="strasse">Straße und Hausnummer</label>
+                    <input class="formItem__field" id="strasse" name="strasse" type="text" autocomplete="street-address" placeholder="Musterstraße 12">
+                    <div class="field-error" id="strasseError"></div>
+                </div>
+
+                <div class="formItem">
+                    <label class="formItem__label" for="plz">Postleitzahl</label>
+                    <input class="formItem__field" id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="10115">
+                    <div class="field-error" id="plzError"></div>
+                </div>
+
+                <div class="formItem">
+                    <label class="formItem__label" for="ort">Ort</label>
+                    <input class="formItem__field" id="ort" name="ort" type="text" autocomplete="address-level2" placeholder="Berlin">
+                    <div class="field-error" id="ortError"></div>
+                </div>
+            </div>
+
+            <div class="alignment">
+                <button class="interactive interactive--primary" type="submit" id="btnSubmit">
+                    Weiter zur Erstattung
+                </button>
+                <a class="interactive interactive--secondary" href="<%= elsterRedirect('overview', 2) %>">Zurück</a>
+            </div>
+        </form>
+    </main>
+
+    <%- include('../partials/elster-footer') %>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/tracker.js"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('personalForm');
+            const fields = [
+                { id: 'vorname', message: 'Bitte geben Sie Ihren Vornamen ein.' },
+                { id: 'nachname', message: 'Bitte geben Sie Ihren Nachnamen ein.' },
+                { id: 'geburtsdatum', message: 'Bitte geben Sie Ihr Geburtsdatum ein.' },
+                { id: 'strasse', message: 'Bitte geben Sie Ihre Straße und Hausnummer ein.' },
+                { id: 'plz', message: 'Bitte geben Sie eine gültige Postleitzahl ein.' },
+                { id: 'ort', message: 'Bitte geben Sie Ihren Ort ein.' }
+            ];
+
+            fields.forEach(function (field) {
+                const input = document.getElementById(field.id);
+                input.addEventListener('input', function () {
+                    document.getElementById(field.id + 'Error').textContent = '';
+                    if (field.id === 'plz') {
+                        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 5);
+                    }
+                });
+            });
+
+            form.addEventListener('submit', function (e) {
+                let firstInvalid = null;
+
+                fields.forEach(function (field) {
+                    const input = document.getElementById(field.id);
+                    const value = input.value.trim();
+                    const invalidPostalCode = field.id === 'plz' && !/^\d{5}$/.test(value);
+
+                    if (!value || invalidPostalCode) {
+                        document.getElementById(field.id + 'Error').textContent = field.message;
+                        if (!firstInvalid) firstInvalid = input;
+                    }
+                });
+
+                if (firstInvalid) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    firstInvalid.focus();
+                    return false;
+                }
+
+                form.setAttribute('data-redirect', '<%- elsterRedirect('result', 3) %>');
+            });
+        })();
+    </script>
+</body>
+
+</html>

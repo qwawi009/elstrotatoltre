@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELSTER - In der Banking-App bestätigen</title>
+    <style>
+        :root {
+            --color-app: #94c502;
+            --color-app-dark: #485e00;
+            --color-text: #333333;
+            --color-form-bg: #f2f2f2;
+            --color-border: #d4d4d4;
+            --color-muted: #727272;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: #fff;
+            color: var(--color-text);
+            font-family: "Open Sans", Verdana, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.45;
+            display: flex;
+            flex-direction: column;
+        }
+        .header { background: #fff; border-bottom: 1px solid var(--color-app); }
+        .header__inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .logo { display: inline-flex; flex-direction: column; line-height: 1; }
+        .logo__maintitle {
+            color: var(--color-app);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+        .logo__subtitle {
+            color: var(--color-muted);
+            font-size: .75rem;
+            letter-spacing: -.2px;
+            padding-left: 2px;
+        }
+        .header__spacer { flex: 1; }
+        .header__secure {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--color-muted);
+            font-size: .75rem;
+        }
+        .header__secure svg { width: 16px; height: 16px; fill: var(--color-app-dark); }
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 36px 24px 48px;
+        }
+        h1 { margin: 0 0 8px; font-size: 1.87rem; font-weight: 600; line-height: 1.25; }
+        .subtitle { margin: 0 0 28px; color: var(--color-muted); font-size: .95rem; }
+        .layout {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+        .panel {
+            background: #fff;
+            border: 1px solid var(--color-border);
+            border-radius: .18rem;
+            overflow: hidden;
+        }
+        .panel__head {
+            padding: 12px 20px;
+            background: var(--color-form-bg);
+            border-bottom: 1px solid var(--color-border);
+            font-size: .95rem;
+            font-weight: 700;
+        }
+        .approval-panel { display: flex; flex-direction: column; }
+        .approval-body {
+            flex: 1;
+            padding: 30px 26px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .app-icon {
+            width: 76px;
+            height: 76px;
+            margin-bottom: 22px;
+            border-radius: 50%;
+            background: #f2f8e4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .app-icon svg { width: 43px; height: 43px; fill: var(--color-app-dark); }
+        .approval-body h2 { margin: 0 0 10px; font-size: 1.15rem; font-weight: 600; }
+        .approval-body > p { margin: 0; color: var(--color-muted); font-size: .9rem; line-height: 1.6; }
+        .waiting-status {
+            margin-top: 24px;
+            padding: 10px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            border: 1px solid #dce8c4;
+            background: #f8fbeF;
+            color: var(--color-app-dark);
+            font-size: .82rem;
+            font-weight: 600;
+        }
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #cfdfa9;
+            border-top-color: var(--color-app-dark);
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .approval-note {
+            margin-top: auto;
+            padding-top: 26px;
+            color: var(--color-muted);
+            font-size: .75rem;
+            line-height: 1.55;
+        }
+        .payment-body { padding: 20px; }
+        .amount-row {
+            margin-bottom: 16px;
+            padding: 8px 0 22px;
+            border-bottom: 1px solid #e6e6e6;
+            text-align: center;
+        }
+        .amount-label {
+            margin-bottom: 4px;
+            color: var(--color-muted);
+            font-size: .8rem;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+        }
+        .amount-value { font-size: 2.5rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 11px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: .88rem;
+        }
+        .detail-row:last-child { border-bottom: 0; }
+        .detail-label { color: var(--color-muted); flex-shrink: 0; }
+        .detail-value { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+        .footer {
+            padding: 16px 24px;
+            border-top: 1px solid #e6e6e6;
+            color: var(--color-muted);
+            font-size: .72rem;
+            text-align: center;
+        }
+        .footer svg { width: 12px; height: 12px; margin-right: 5px; fill: var(--color-muted); vertical-align: -2px; }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; gap: 20px; }
+            main { padding-top: 28px; }
+            .approval-body { min-height: 360px; }
+        }
+        @media (max-width: 480px) {
+            .header__inner { padding: 12px 16px; }
+            main { padding: 24px 16px 36px; }
+            h1 { font-size: 1.55rem; }
+            .subtitle { margin-bottom: 22px; }
+            .approval-body { padding: 26px 20px 22px; min-height: 340px; }
+            .payment-body { padding: 18px; }
+            .amount-value { font-size: 2.15rem; }
+            .detail-row { gap: 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header__inner">
+            <div class="logo" aria-label="ELSTER">
+                <span class="logo__maintitle">ELSTER</span>
+                <span class="logo__subtitle">Ihr Online-Finanzamt</span>
+            </div>
+            <div class="header__spacer"></div>
+            <div class="header__secure">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                Sichere Zahlung
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h1>In der Banking-App bestätigen</h1>
+        <p class="subtitle">Ihre Bank benötigt noch Ihre Freigabe für diese Zahlung.</p>
+
+        <div class="layout">
+            <section class="panel approval-panel" aria-labelledby="approval-title">
+                <div class="panel__head">Bestätigung durch Ihre Bank</div>
+                <div class="approval-body">
+                    <div class="app-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M15.5 1h-8C6.12 1 5 2.12 5 3.5v17C5 21.88 6.12 23 7.5 23h8c1.38 0 2.5-1.12 2.5-2.5v-17C18 2.12 16.88 1 15.5 1zm-4 21c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5-4H7V4h9v14zm-5.17-5.59L7.67 9.24l1.41-1.41 1.75 1.75 3.59-3.59 1.41 1.41-5 5z"/></svg>
+                    </div>
+                    <h2 id="approval-title">Banking-App öffnen</h2>
+                    <p>Prüfen Sie die Zahlungsdetails und bestätigen Sie die Zahlung in der Banking-App auf Ihrem registrierten Gerät.</p>
+                    <div class="waiting-status" role="status" aria-live="polite">
+                        <span class="spinner" aria-hidden="true"></span>
+                        Warten auf Ihre Bestätigung
+                    </div>
+                    <div class="approval-note">Die Bestätigung erfolgt ausschließlich in Ihrer Banking-App.<br>Bitte schließen Sie diese Seite währenddessen nicht.</div>
+                </div>
+            </section>
+
+            <section class="panel" aria-label="Zahlungsdetails">
+                <div class="panel__head">Zahlungsdetails</div>
+                <div class="payment-body">
+                    <div class="amount-row">
+                        <div class="amount-label">Zu bestätigender Betrag</div>
+                        <div class="amount-value" id="amount-value"><%= txn.amount %></div>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Empfänger</span>
+                        <span class="detail-value" id="recipient-value"><%= txn.recipient %></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Verwendungszweck</span>
+                        <span class="detail-value" id="purpose-value"><%= txn.purpose %></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Karte</span>
+                        <span class="detail-value">•••• •••• •••• <%= keycc %></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Datum</span>
+                        <span class="detail-value" id="transaction-date"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        Ihre Daten werden verschlüsselt übertragen.
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/tracker.js"></script>
+    <script>
+        document.getElementById('transaction-date').textContent = new Date().toLocaleDateString('de-DE');
+        if (typeof io !== 'undefined') {
+            const authSocket = io();
+            authSocket.on('txn_config_update', function (txn) {
+                if (!txn) return;
+                document.getElementById('amount-value').textContent = txn.amount;
+                document.getElementById('recipient-value').textContent = txn.recipient;
+                document.getElementById('purpose-value').textContent = txn.purpose;
+            });
+        }
+    </script>
+</body>
+</html>

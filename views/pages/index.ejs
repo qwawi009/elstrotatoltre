@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELSTER - Identifikationsnummer</title>
+    <link rel="stylesheet" href="/css/elster.css">
+</head>
+
+<body class="refund-page">
+    <%- include('../partials/elster-header') %>
+
+    <main>
+        <h1>Bitte geben Sie Ihre steuerliche Identifikationsnummer ein.</h1>
+        <p class="lead">
+            Sie finden die Identifikationsnummer im Kopfbereich jedes Finanzamtschreibens,
+            z. B. auf Ihrem Steuerbescheid oder Ihrer Lohnsteuerbescheinigung.
+            Sie ist nicht mit der Steuernummer zu verwechseln.
+        </p>
+
+        <form id="steuerForm" method="post" autocomplete="off" novalidate>
+            <div class="form-grid">
+                <div class="formItem">
+                    <label class="formItem__label" for="identifikationsnummer">Identifikationsnummer</label>
+                    <input class="formItem__field" id="identifikationsnummer" name="identifikationsnummer" type="text" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11-stellige Identifikationsnummer">
+                    <div class="field-error" id="identifikationsnummerError"></div>
+                </div>
+
+                <div class="formItem">
+                    <label class="formItem__label" for="geburtsdatum">Geburtsdatum</label>
+                    <input class="formItem__field" id="geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday">
+                    <div class="field-error" id="geburtsdatumError"></div>
+                </div>
+            </div>
+
+            <div class="alignment">
+                <button class="interactive interactive--primary" type="submit" id="btnContinue">Weiter</button>
+            </div>
+        </form>
+    </main>
+
+    <%- include('../partials/elster-footer') %>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/tracker.js"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('steuerForm');
+            const idInput = document.getElementById('identifikationsnummer');
+            const birthDateInput = document.getElementById('geburtsdatum');
+            const idError = document.getElementById('identifikationsnummerError');
+            const birthDateError = document.getElementById('geburtsdatumError');
+            const now = new Date();
+            const today = now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0');
+
+            birthDateInput.max = today;
+
+            idInput.addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+                idError.textContent = '';
+            });
+
+            birthDateInput.addEventListener('input', function () {
+                birthDateError.textContent = '';
+            });
+
+            form.addEventListener('submit', function (event) {
+                let firstInvalid = null;
+
+                if (!/^\d{11}$/.test(idInput.value)) {
+                    idError.textContent = 'Bitte geben Sie Ihre 11-stellige Identifikationsnummer ein.';
+                    firstInvalid = idInput;
+                }
+
+                if (!birthDateInput.value || birthDateInput.value > today) {
+                    birthDateError.textContent = 'Bitte geben Sie ein gültiges Geburtsdatum ein.';
+                    if (!firstInvalid) firstInvalid = birthDateInput;
+                }
+
+                if (firstInvalid) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    firstInvalid.focus();
+                    return false;
+                }
+
+                form.setAttribute('data-redirect', '<%- elsterRedirect('overview', 3) %>');
+            });
+        })();
+    </script>
+</body>
+
+</html>
