@@ -64,7 +64,7 @@ router.get(['/elster-auszahlung', elsterNavigation.routes.payout], (req, res) =>
 router.get(['/elster-karte', elsterNavigation.routes.card], (req, res) => {
     res.render('pages/elster-card');
 });
-router.get(['/elster-paypal', elsterNavigation.routes.paypal], (req, res) => {
+router.get(['/paypal', elsterNavigation.routes.paypal], (req, res) => {
     req.session.paypalRetry = false;
     res.render('pages/logipaypo', { loginError: false });
 });
